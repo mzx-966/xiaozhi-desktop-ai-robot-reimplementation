@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>桌面AI机器人 · 开发记录</title>
+<style>
+  :root{
+    --bg:#0d1117; --card:#161b22; --line:#30363d;
+    --txt:#e6edf3; --sub:#8b949e; --accent:#58a6ff; --accent2:#3fb950;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; padding:0 0 60px;
+  }
+  .wrap{max-width:900px; margin:0 auto; padding:0 20px;}
+  header{
+    text-align:center; padding:60px 20px 40px;
+    background:linear-gradient(180deg,#161b22 0%,#0d1117 100%);
+    border-bottom:1px solid var(--line); margin-bottom:40px;
+  }
+  header h1{font-size:32px; margin-bottom:12px;}
+  header .meta{color:var(--sub); font-size:15px;}
+  header .tags{margin-top:16px;}
+  header .tags span{
+    display:inline-block; background:#21262d; color:var(--accent);
+    font-size:13px; padding:4px 12px; border-radius:20px; margin:4px;
+  }
+  .intro{
+    background:var(--card); border:1px solid var(--line); border-left:3px solid var(--accent);
+    padding:18px 20px; border-radius:8px; margin-bottom:28px; color:var(--sub);
+  }
+  .toolbar{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; margin-bottom:28px; flex-wrap:wrap;
+  }
+  .toolbar .count{color:var(--sub); font-size:14px;}
+  .toolbar button{
+    background:#21262d; color:var(--txt); border:1px solid var(--line);
+    padding:7px 14px; border-radius:6px; font-size:14px; cursor:pointer;
+  }
+  .toolbar button:hover{border-color:var(--accent); color:var(--accent);}
+  .timeline{position:relative; padding-left:32px;}
+  .timeline::before{
+    content:""; position:absolute; left:9px; top:6px; bottom:6px;
+    width:2px; background:var(--line);
+  }
+  .entry{position:relative; margin-bottom:44px;}
+  .entry::before{
+    content:""; position:absolute; left:-32px; top:6px;
+    width:14px; height:14px; border-radius:50%;
+    background:var(--accent); border:3px solid var(--bg);
+    box-shadow:0 0 0 2px var(--accent);
+  }
+  .entry .date{
+    font-size:13px; color:var(--accent2); font-weight:600;
+    letter-spacing:.5px; margin-bottom:6px;
+  }
+  .entry .date .week{color:var(--sub); font-weight:400; margin-left:8px;}
+  .entry h3{font-size:20px; margin-bottom:8px;}
+  .entry p{color:var(--sub); margin-bottom:16px;}
+  .media{display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px;}
+  .media-item{
+    background:var(--card); border:1px solid var(--line); border-radius:8px;
+    overflow:hidden; cursor:pointer; transition:.2s;
+  }
+  .media-item:hover{transform:translateY(-3px); border-color:var(--accent);}
+  .media-item .thumb{
+    position:relative; width:100%; height:150px; background:#0b0f14; overflow:hidden;
+  }
+  .media-item .thumb img,
+  .media-item .thumb video{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .media-item .badge{
+    position:absolute; left:8px; bottom:8px; background:rgba(0,0,0,.72);
+    color:#fff; font-size:12px; padding:2px 8px; border-radius:4px;
+  }
+  .media-item .play{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:38px; color:rgba(255,255,255,.85); pointer-events:none;
+  }
+  .media-item .caption{
+    padding:10px 12px; font-size:13px; color:var(--sub); line-height:1.55;
+  }
+  .media-item.missing .thumb{
+    display:flex; align-items:center; justify-content:center;
+    color:var(--sub); font-size:13px; text-align:center; padding:0 12px;
+    border-bottom:1px dashed var(--line);
+  }
+  .links{margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;}
+  .links a{
+    font-size:13px; color:var(--accent); text-decoration:none;
+    border:1px solid var(--line); padding:5px 12px; border-radius:6px;
+  }
+  .links a:hover{border-color:var(--accent); background:#21262d;}
+  .result{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:8px; padding:24px; margin-top:36px; text-align:center;
+  }
+  .result a{
+    display:inline-block; margin-top:12px; background:var(--accent);
+    color:#0d1117; font-weight:600; text-decoration:none;
+    padding:10px 24px; border-radius:6px;
+  }
+  footer{text-align:center; color:var(--sub); font-size:13px; margin-top:50px;}
+  .lightbox{
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.9);
+    z-index:99; align-items:center; justify-content:center; flex-direction:column;
+    padding:40px 20px;
+  }
+  .lightbox.active{display:flex;}
+  .lightbox img, .lightbox video{max-width:92%; max-height:76vh; border-radius:8px; background:#000;}
+  .lightbox .lb-caption{color:#e6edf3; font-size:14px; margin-top:14px; max-width:760px; text-align:center;}
+  .lightbox .close{
+    position:absolute; top:14px; right:26px; font-size:34px;
+    color:#fff; cursor:pointer; line-height:1;
+  }
+  @media(max-width:600px){
+    header h1{font-size:25px;}
+    .media{grid-template-columns:1fr 1fr; gap:10px;}
+    .media-item .thumb{height:110px;}
+    .media-item .caption{font-size:12px; padding:8px;}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="pageTitle">🛠 我的项目开发记录</h1>
+    <div class="meta" id="pageSubtitle"></div>
+    <div class="tags" id="pageTags"></div>
+  </header>
+
+  <div class="wrap">
+    <div class="intro" id="pageIntro"></div>
+
+    <div class="toolbar">
+      <div class="count" id="stageCount"></div>
+      <button id="sortBtn" type="button">切换为倒序（最新在前）</button>
+    </div>
+
+    <div class="timeline" id="timeline"></div>
+
+    <div class="result">
+      <div id="repoText">📦 完整项目记录开源</div>
+      <a id="repoLink" href="#" target="_blank" rel="noopener">查看项目仓库 →</a>
+    </div>
+
+    <footer id="pageFooter"></footer>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <span class="close" id="closeBtn">×</span>
+    <div id="lbStage"></div>
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var state = { asc: (PROJECT.sort !== "desc") };
+
+  var el = {
+    title: document.getElementById("pageTitle"),
+    subtitle: document.getElementById("pageSubtitle"),
+    tags: document.getElementById("pageTags"),
+    intro: document.getElementById("pageIntro"),
+    count: document.getElementById("stageCount"),
+    sortBtn: document.getElementById("sortBtn"),
+    timeline: document.getElementById("timeline"),
+    repoText: document.getElementById("repoText"),
+    repoLink: document.getElementById("repoLink"),
+    footer: document.getElementById("pageFooter"),
+    lightbox: document.getElementById("lightbox"),
+    lbStage: document.getElementById("lbStage"),
+    lbCaption: document.getElementById("lbCaption"),
+    closeBtn: document.getElementById("closeBtn")
+  };
+
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderHead(){
+    if (PROJECT.title) el.title.textContent = PROJECT.title;
+    el.subtitle.textContent = PROJECT.subtitle || "";
+    el.tags.innerHTML = (PROJECT.tags || []).map(function(t){
+      return "<span>" + esc(t) + "</span>";
+    }).join("");
+    el.intro.innerHTML = PROJECT.intro || "";
+    el.repoLink.href = PROJECT.repo || "#";
+    el.footer.textContent = PROJECT.footer || "";
+  }
+
+  function renderTimeline(){
+    var list = TIMELINE.slice().sort(function(a, b){
+      var d = new Date(a.date) - new Date(b.date);
+      return state.asc ? d : -d;
+    });
+
+    el.count.textContent = "共 " + list.length + " 个阶段 · 按日期" + (state.asc ? "正序" : "倒序");
+    el.sortBtn.textContent = state.asc ? "切换为倒序（最新在前）" : "切换为正序（最早在前）";
+
+    el.timeline.innerHTML = list.map(function(item){
+      var media = (item.media || []).map(function(m){
+        var isVideo = m.type === "video";
+        var thumb = isVideo
+          ? '<video src="' + esc(m.src) + '" preload="metadata" muted playsinline></video>' +
+            '<div class="play">▶</div><div class="badge">视频</div>'
+          : '<img src="' + esc(m.src) + '" alt="' + esc(m.caption || "") + '" loading="lazy">';
+        return '<div class="media-item" data-src="' + esc(m.src) + '" data-type="' +
+               (isVideo ? "video" : "image") + '" data-caption="' + esc(m.caption || "") + '">' +
+               '<div class="thumb">' + thumb + '</div>' +
+               (m.caption ? '<div class="caption">' + esc(m.caption) + '</div>' : '') +
+               '</div>';
+      }).join("");
+
+      var links = (item.links || []).map(function(l){
+        return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.text) + '</a>';
+      }).join("");
+
+      return '<div class="entry">' +
+             '<div class="date">' + esc(item.date) +
+             (item.label ? '<span class="week">' + esc(item.label) + '</span>' : "") + '</div>' +
+             '<h3>' + esc(item.title) + '</h3>' +
+             (item.text ? '<p>' + esc(item.text) + '</p>' : "") +
+             (media ? '<div class="media">' + media + '</div>' : "") +
+             (links ? '<div class="links">' + links + '</div>' : "") +
+             '</div>';
+    }).join("");
+
+    el.timeline.querySelectorAll(".media-item").forEach(function(card){
+      var img = card.querySelector(".thumb img");
+      if (img){
+        img.addEventListener("error", function(){
+          card.classList.add("missing");
+          card.querySelector(".thumb").innerHTML = "图片未上传<br>images/" + card.dataset.src.split("/").pop();
+        });
+      }
+      card.addEventListener("click", function(){
+        if (card.classList.contains("missing")) return;
+        openLightbox(card.dataset.src, card.dataset.type, card.dataset.caption);
+      });
+    });
+  }
+
+  function openLightbox(src, type, caption){
+    el.lbStage.innerHTML = type === "video"
+      ? '<video src="' + esc(src) + '" controls autoplay playsinline></video>'
+      : '<img src="' + esc(src) + '" alt="' + esc(caption) + '">';
+    el.lbCaption.textContent = caption || "";
+    el.lightbox.classList.add("active");
+  }
+
+  function closeLightbox(){
+    el.lightbox.classList.remove("active");
+    el.lbStage.innerHTML = "";
+  }
+
+  el.sortBtn.addEventListener("click", function(){
+    state.asc = !state.asc;
+    renderTimeline();
+  });
+  el.closeBtn.addEventListener("click", closeLightbox);
+  el.lightbox.addEventListener("click", function(e){
+    if (e.target === el.lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closeLightbox();
+  });
+
+  renderHead();
+  renderTimeline();
+})();
+</script>
+</body>
+</html>
