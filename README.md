@@ -2,7 +2,7 @@
 
 记录桌面 AI 机器人从构思、结构制作到电路组装和功能调试的过程。网页按时间线展示项目阶段，并配有过程照片、视频和参考链接。
 
-** 声明：**本项目为个人学习复刻项目，原项目权利归原作者所有。参考自[硬件设计](https://www.bilibili.com/video/BV1SpM16YEVB/?spm_id_from=333.1387.homepage.video_card.click&vd_source=ac2d332dd26b7788ebd8b11a7a736d8f)、[固件烧录](https://flash.ytqhz.com/flash.html#product_id=3)
+** 声明：** 本项目为个人学习复刻项目，原项目权利归原作者所有。参考自[硬件设计](https://www.bilibili.com/video/BV1SpM16YEVB/?spm_id_from=333.1387.homepage.video_card.click&vd_source=ac2d332dd26b7788ebd8b11a7a736d8f)、[固件烧录](https://flash.ytqhz.com/flash.html#product_id=3)
 
 ## 在线预览
 
